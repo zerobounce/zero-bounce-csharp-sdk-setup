@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-03
+
 ### Added
 
 - `ZBValidateOptions.AwaitDomainInfo` (`bool?`), sent as `await=true|false` on `Validate` (GET and POST) only when set, never on `ValidateBatch`. It only takes effect with `DomainInfo = true` and can add up to about 30 seconds, so keep the HTTP timeout at 60 seconds or more (the default is 120).
@@ -267,7 +269,8 @@ Published to NuGet on 2025-11-12 with no git tag and no commit that names the ve
 
 The git tags v2.0.10, v2.0.11, v2.0.13, v2.1.1 and v2.1.3 were never published to NuGet and have no entry above (NuGet goes 2.0.12, 2.1.0, 2.1.2, 2.1.4).
 
-[Unreleased]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/zerobounce/zero-bounce-csharp-sdk-setup/compare/v4.0.0...v4.0.1
