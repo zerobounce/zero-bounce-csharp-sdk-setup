@@ -1034,13 +1034,14 @@ public partial class OfflineApiTests
             client.Validate("a@example.com", "", new ZBValidateOptions(), ok, fail));
         Assert.That(error, Is.Null);
         var request = Only(api);
-        foreach (var absent in new[] { "domain_info", "greylist_processing", "callback_url" })
+        foreach (var absent in new[] { "domain_info", "await", "greylist_processing", "callback_url" })
             Assert.That(request.Fields.ContainsKey(absent), Is.False, absent + " should not be sent");
         api.Clear();
 
         var options = new ZBValidateOptions
         {
             DomainInfo = true,
+            AwaitDomainInfo = true,
             GreylistProcessing = true,
             CallbackUrl = "https://example.com/greylist"
         };
@@ -1050,19 +1051,56 @@ public partial class OfflineApiTests
         request = Only(api);
         // Booleans go on the wire as the strings "true"/"false".
         Assert.That(request.Fields["domain_info"], Is.EqualTo("true"));
+        Assert.That(request.Fields["await"], Is.EqualTo("true"));
         Assert.That(request.Fields["greylist_processing"], Is.EqualTo("true"));
         Assert.That(request.Fields["callback_url"], Is.EqualTo("https://example.com/greylist"));
         api.Clear();
 
         options.UsePost = true;
         options.DomainInfo = false;
+        options.AwaitDomainInfo = false;
         (_, error) = Capture<ZBValidateResponse>((ok, fail) =>
             client.Validate("a@example.com", "", options, ok, fail));
         Assert.That(error, Is.Null);
         request = Only(api);
         Assert.That(request.Method, Is.EqualTo("POST"));
         Assert.That(request.Fields["domain_info"], Is.EqualTo("false"));
+        Assert.That(request.Fields["await"], Is.EqualTo("false"));
         Assert.That(request.Fields["callback_url"], Is.EqualTo("https://example.com/greylist"));
+    }
+
+    /// <summary>R6: await goes out only when set, on single validate only, never on /validatebatch.</summary>
+    [Test]
+    public void AwaitIsSentOnlyWhenSetAndNeverOnTheBatch()
+    {
+        var api = new FakeApiHandler();
+        var client = new OfflineClient(api, "await-key");
+        foreach (var usePost in new[] { false, true })
+        foreach (var value in new bool?[] { null, true, false })
+        {
+            api.Clear();
+            var options = new ZBValidateOptions { AwaitDomainInfo = value, UsePost = usePost };
+            var (_, error) = Capture<ZBValidateResponse>((ok, fail) =>
+                client.Validate("a@example.com", "", options, ok, fail));
+            Assert.That(error, Is.Null);
+            var request = Only(api);
+            Assert.That(request.Method, Is.EqualTo(usePost ? "POST" : "GET"));
+            if (value.HasValue)
+                Assert.That(request.Fields["await"], Is.EqualTo(value.Value ? "true" : "false"));
+            else
+                Assert.That(request.Fields.ContainsKey("await"), Is.False);
+        }
+
+        api.Clear();
+        var batch = new ZBValidateOptions { AwaitDomainInfo = true, DomainInfo = true, Timeout = 30 };
+        var (_, batchError) = Capture<ZBValidateBatchResponse>((ok, fail) => client.ValidateBatch(
+            new List<ZBValidateEmailRow> { new() { EmailAddress = "a@example.com" } }, batch, ok, fail));
+        Assert.That(batchError, Is.Null);
+        var sent = Only(api);
+        Assert.That(sent.Path, Is.EqualTo("/v2/validatebatch"));
+        Assert.That(sent.Fields.ContainsKey("await"), Is.False);
+        Assert.That(sent.Fields.ContainsKey("domain_info"), Is.False);
+        Assert.That(sent.Fields["email_batch"], Does.Not.Contain("await"));
     }
 
     [Test]

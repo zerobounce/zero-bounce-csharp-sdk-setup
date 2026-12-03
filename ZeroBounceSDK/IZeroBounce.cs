@@ -64,6 +64,7 @@ namespace ZeroBounceSDK
         /// <see cref="ZBValidateOptions.VerifyPlus"/>.
         /// <see cref="ZBValidateOptions.UsePost"/>,
         /// <see cref="ZBValidateOptions.DomainInfo"/>,
+        /// <see cref="ZBValidateOptions.AwaitDomainInfo"/>,
         /// <see cref="ZBValidateOptions.GreylistProcessing"/> and
         /// <see cref="ZBValidateOptions.CallbackUrl"/> apply to
         /// <see cref="Validate(string, string, ZBValidateOptions, Action{ZBValidateResponse}, Action{string})"/>

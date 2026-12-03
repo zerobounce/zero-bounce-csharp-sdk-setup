@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ZBValidateOptions.AwaitDomainInfo` (`bool?`), sent as `await=true|false` on `Validate` (GET and POST) only when set, never on `ValidateBatch`. It only takes effect with `DomainInfo = true` and can add up to about 30 seconds, so keep the HTTP timeout at 60 seconds or more (the default is 120).
+- `ZBValidateResponse.DomainDetectedServices` (`ZBDomainDetectedServices`, null when the API sent none) with `Integrations` and `Services`, each a list of `ZBDetectedService` (`Name`, `Key`, `Category`). Batch rows carry it too. Wrong JSON types inside it are rejected like any other field.
+
+### Fixed
+
+- The documented values of `DomainWebsiteExists` are `"true"`, `"false"` and `"unchecked"`, and `DomainRegistrantCompanyName` is `"not_found"` when unknown; the released docs had them wrong.
+
 ## [4.2.0] - 2026-11-20
 
 ### Added

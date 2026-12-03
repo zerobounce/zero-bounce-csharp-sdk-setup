@@ -37,6 +37,12 @@ namespace ZeroBounceSDK
         [JsonProperty("domain_registrant_company_name")] public string DomainRegistrantCompanyName;
 
         /// <summary>
+        /// Returned with domain_info: the services and integrations found on the domain
+        /// (both lists empty when none), or null when the API sent none.
+        /// </summary>
+        [JsonProperty("domain_detected_services")] public ZBDomainDetectedServices DomainDetectedServices;
+
+        /// <summary>
         /// The API's "Message" key, returned instead of a result while a
         /// greylist retry is still running.
         /// </summary>
@@ -99,6 +105,7 @@ namespace ZeroBounceSDK
                    ", activeFirstSeen='" + ActiveFirstSeen + '\'' +
                    ", domainWebsiteExists='" + DomainWebsiteExists + '\'' +
                    ", domainRegistrantCompanyName='" + DomainRegistrantCompanyName + '\'' +
+                   ", domainDetectedServices=" + (DomainDetectedServices == null ? "null" : DomainDetectedServices.ToString()) +
                    ", freeEmail=" + FreeEmail +
                    ", mxFound=" + MxFound +
                    ", mxRecord='" + MxRecord + '\'' +

@@ -643,4 +643,75 @@ public partial class OfflineTransportTests
         }
         Assert.That(failures, Is.Empty, failures.Count + " failures:\n" + string.Join("\n", failures));
     }
+    private static (ZBValidateResponse? Response, string? Error) ValidateAnswering(string body)
+    {
+        var client = new HandlerClient(new FuncHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(body, Encoding.UTF8, "application/json"),
+        }));
+        ZBValidateResponse? response = null;
+        string? error = null;
+        client.Validate("a@example.com", "", new ZBValidateOptions(), r => response = r, e => error = e);
+        return (response, error);
+    }
+
+    private const string ValidateHead = "\"address\":\"a@example.com\",\"status\":\"valid\"";
+
+    private const string DetectedService =
+        "{\"name\":\"Shopify\",\"key\":\"shopify\",\"category\":\"Sales & Marketing\"}";
+
+    /// <summary>domain_detected_services: the full object, empty lists, null and absent all parse.</summary>
+    [Test]
+    public void DomainDetectedServicesParsesFullEmptyNullAndAbsent()
+    {
+        var (full, error) = ValidateAnswering("{" + ValidateHead + ",\"domain_detected_services\":{\"integrations\":["
+            + DetectedService + "],\"services\":[" + DetectedService.Replace("Shopify", "Zendesk") + "]}}");
+        Assert.That(error, Is.Null);
+        Assert.That(full!.DomainDetectedServices!.Integrations, Has.Count.EqualTo(1));
+        Assert.That(full.DomainDetectedServices.Integrations![0].Name, Is.EqualTo("Shopify"));
+        Assert.That(full.DomainDetectedServices.Integrations[0].Key, Is.EqualTo("shopify"));
+        Assert.That(full.DomainDetectedServices.Integrations[0].Category, Is.EqualTo("Sales & Marketing"));
+        Assert.That(full.DomainDetectedServices.Services![0].Name, Is.EqualTo("Zendesk"));
+        Assert.That(full.ToString(), Does.Contain("Zendesk"));
+
+        var (empty, emptyError) = ValidateAnswering("{" + ValidateHead
+            + ",\"domain_detected_services\":{\"integrations\":[],\"services\":[]}}");
+        Assert.That(emptyError, Is.Null);
+        Assert.That(empty!.DomainDetectedServices!.Integrations, Is.Empty);
+        Assert.That(empty.DomainDetectedServices.Services, Is.Empty);
+
+        var (nul, nullError) = ValidateAnswering("{" + ValidateHead + ",\"domain_detected_services\":null}");
+        Assert.That(nullError, Is.Null);
+        Assert.That(nul!.DomainDetectedServices, Is.Null);
+
+        var (absent, absentError) = ValidateAnswering("{" + ValidateHead + "}");
+        Assert.That(absentError, Is.Null);
+        Assert.That(absent!.DomainDetectedServices, Is.Null);
+    }
+
+    /// <summary>Wrong JSON types in the nested object and its entries are a failure with status 200.</summary>
+    [Test]
+    public void DomainDetectedServicesRejectsWrongTypesAtEveryNestedPath()
+    {
+        var failures = new List<string>();
+        var validate = TypedMethods().Where(m => SuccessType(m) == typeof(ZBValidateResponse)).ToList();
+        var good = JObject.Parse("{" + ValidateHead + "}");
+        foreach (var value in WrongValues(typeof(ZBDomainDetectedServices), null))
+        {
+            var body = (JObject)good.DeepClone();
+            body["domain_detected_services"] = value;
+            RunFieldSweep(validate, body.ToString(Formatting.None), ExpectFailure200, failures);
+        }
+        foreach (var path in new[] { "integrations", "services" })
+        foreach (var field in new[] { "name", "key", "category" })
+        foreach (var wrong in new[] { "true", "5", "[]", "{}" })
+        {
+            var entry = JObject.Parse(DetectedService);
+            entry[field] = JToken.Parse(wrong);
+            var body = (JObject)good.DeepClone();
+            body["domain_detected_services"] = new JObject { [path] = new JArray(entry) };
+            RunFieldSweep(validate, body.ToString(Formatting.None), ExpectFailure200, failures);
+        }
+        Assert.That(failures, Is.Empty, failures.Count + " failures:\n" + string.Join("\n", failures));
+    }
 }

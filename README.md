@@ -425,16 +425,29 @@ var options = new ZBValidateOptions
     Timeout = 30,                 // 3-60 seconds
     ActivityData = true,          // fills ActiveInDays / ActiveFirstSeen
     VerifyPlus = true,
-    DomainInfo = true,            // fills DomainWebsiteExists / DomainRegistrantCompanyName
+    DomainInfo = true,            // fills DomainWebsiteExists / DomainRegistrantCompanyName / DomainDetectedServices
+    AwaitDomainInfo = true,       // wait for the domain lookup (up to ~30 s); needs DomainInfo
     GreylistProcessing = true,
     CallbackUrl = "https://example.com/greylist",
     UsePost = true                // form-encoded POST /v2/validate instead of GET
 };
 
 ZeroBounce.Instance.Validate("<EMAIL>", "", options,
-    response => Console.WriteLine(response.Status),
+    response =>
+    {
+        Console.WriteLine(response.Status);
+        // "true", "false" or "unchecked"; the company is "not_found" when unknown
+        Console.WriteLine(response.DomainWebsiteExists + " / " + response.DomainRegistrantCompanyName);
+        // null when the API sent none; both lists are empty when nothing was found
+        foreach (var service in response.DomainDetectedServices?.Services ?? new List<ZBDetectedService>())
+            Console.WriteLine(service.Name + " (" + service.Category + ")");
+    },
     error => Console.WriteLine(error));
 ```
+
+`AwaitDomainInfo` (sent as `await`) only takes effect with `DomainInfo = true`
+and can add up to about 30 seconds to the call, so keep the HTTP timeout at 60
+seconds or more (the default is 120). `ValidateBatch` never sends it.
 
 `CallbackUrl` is where the greylist retry posts its result, so it is rejected
 without `GreylistProcessing = true` — before any request is sent. While that
@@ -443,7 +456,7 @@ which lands on `response.Message`.
 
 `ValidateBatch` takes the same `ZBValidateOptions`, but sends only `Timeout`
 (10-120 seconds there), `ActivityData` and `VerifyPlus`. It ignores `UsePost`,
-`DomainInfo`, `GreylistProcessing` and `CallbackUrl` without checking them.
+`DomainInfo`, `AwaitDomainInfo`, `GreylistProcessing` and `CallbackUrl` without checking them.
 
 ## Errors and `LastApiError`
 

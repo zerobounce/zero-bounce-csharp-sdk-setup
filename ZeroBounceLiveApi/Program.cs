@@ -351,6 +351,7 @@ public static class Program
                 ActivityData = true,
                 VerifyPlus = true,
                 DomainInfo = true,
+                AwaitDomainInfo = true,
                 GreylistProcessing = true,
                 CallbackUrl = Callback
             }, ok, fail)));

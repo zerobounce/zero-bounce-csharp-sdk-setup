@@ -181,6 +181,8 @@ namespace ZeroBounceSDK
                     form["verify_plus"] = options.VerifyPlus.Value ? "true" : "false";
                 if (options.DomainInfo.HasValue)
                     form["domain_info"] = options.DomainInfo.Value ? "true" : "false";
+                if (options.AwaitDomainInfo.HasValue)
+                    form["await"] = options.AwaitDomainInfo.Value ? "true" : "false";
                 if (options.GreylistProcessing.HasValue)
                     form["greylist_processing"] = options.GreylistProcessing.Value ? "true" : "false";
                 if (options.CallbackUrl != null)
@@ -202,6 +204,8 @@ namespace ZeroBounceSDK
                     query += "&verify_plus=" + Enc(options.VerifyPlus.Value ? "true" : "false");
                 if (options.DomainInfo.HasValue)
                     query += "&domain_info=" + Enc(options.DomainInfo.Value ? "true" : "false");
+                if (options.AwaitDomainInfo.HasValue)
+                    query += "&await=" + Enc(options.AwaitDomainInfo.Value ? "true" : "false");
                 if (options.GreylistProcessing.HasValue)
                     query += "&greylist_processing=" + Enc(options.GreylistProcessing.Value ? "true" : "false");
                 if (options.CallbackUrl != null)
@@ -229,6 +233,7 @@ namespace ZeroBounceSDK
         /// <see cref="ZBValidateOptions.VerifyPlus"/>.
         /// <see cref="ZBValidateOptions.UsePost"/>,
         /// <see cref="ZBValidateOptions.DomainInfo"/>,
+        /// <see cref="ZBValidateOptions.AwaitDomainInfo"/>,
         /// <see cref="ZBValidateOptions.GreylistProcessing"/> and
         /// <see cref="ZBValidateOptions.CallbackUrl"/> apply to
         /// <see cref="Validate(string, string, ZBValidateOptions, Action{ZBValidateResponse}, Action{string})"/>

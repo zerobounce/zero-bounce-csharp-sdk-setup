@@ -17,8 +17,16 @@ namespace ZeroBounceSDK
         /// <summary>Maps to verify_plus.</summary>
         public bool? VerifyPlus { get; set; }
 
-        /// <summary>Maps to domain_info. Fills DomainWebsiteExists and DomainRegistrantCompanyName.</summary>
+        /// <summary>Maps to domain_info. Fills DomainWebsiteExists ("true", "false" or "unchecked"), DomainRegistrantCompanyName ("not_found" when unknown) and DomainDetectedServices.</summary>
         public bool? DomainInfo { get; set; }
+
+        /// <summary>
+        /// Maps to await. Only takes effect with <see cref="DomainInfo"/> set to true:
+        /// the call waits for the domain lookup to finish, which can add up to about
+        /// 30 seconds. Keep the HTTP timeout at 60 seconds or more (the default is 120).
+        /// Sent only when set, and only by Validate, never by ValidateBatch.
+        /// </summary>
+        public bool? AwaitDomainInfo { get; set; }
 
         /// <summary>Maps to greylist_processing. Retries a greylisted address in the background.</summary>
         public bool? GreylistProcessing { get; set; }
